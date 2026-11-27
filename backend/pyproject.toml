@@ -30,3 +30,13 @@ explicit = true
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+]
+
+# Les tests importent le paquet app depuis le dossier backend
+[tool.pytest.ini_options]
+pythonpath = ["."]
