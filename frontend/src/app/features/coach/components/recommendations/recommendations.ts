@@ -101,7 +101,8 @@ export class Recommendations {
       if (evaluation.value === 0) {
         return 'Échec et mat';
       }
-      return `Mat en ${Math.abs(evaluation.value)} coups pour les ${evaluation.value > 0 ? 'blancs' : 'noirs'}`;
+      const moves = Math.abs(evaluation.value);
+      return `Mat en ${moves} coup${moves > 1 ? 's' : ''} pour les ${evaluation.value > 0 ? 'blancs' : 'noirs'}`;
     }
     if (Math.abs(evaluation.value) < 50) {
       return 'Position à peu près équilibrée';
