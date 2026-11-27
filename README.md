@@ -11,6 +11,7 @@ Pour la position affichée sur l'échiquier, l'agent donne les coups joués par 
   - `app/agent.py` : le graphe LangGraph de l'agent
   - `indexer.py` : récupère les articles Wikichess et les charge dans Milvus
   - `data/wikichess/` : les 10 pages Wikichess utilisées (l'adresse d'origine est notée en tête de chaque fichier)
+  - `tests/` : les tests unitaires de l'agent
 - `frontend/` : l'interface Angular, partie du starter material-chessboard
   - `src/app/core/` : le format de la réponse de l'API et le service qui l'appelle
   - `src/app/features/coach/` : la façade du coach (appels, chargement, erreurs) et les composants du panneau d'analyse et des vidéos
@@ -153,11 +154,28 @@ Si MongoDB ne répond pas, la recherche se fait quand même, sans mémoire.
 
 ## Limites connues
 
-- L'offre gratuite de Gemini limite le modèle utilisé (`gemini-3.5-flash`) à 5 requêtes par minute et 20 par jour. Les explications déjà rédigées sont gardées dans MongoDB (collection `explanations`, une par position), donc une position déjà vue ne coûte plus de requête, même après un redémarrage. Après une modification du prompt, il faut vider cette collection pour que les explications soient réécrites. Gemini est aussi parfois saturé (erreur 503, vue pendant les tests). Dans les deux cas, l'interface affiche l'analyse sans explication, avec un bouton pour la redemander.
+- L'offre gratuite de Gemini limite le modèle utilisé (`gemini-3.5-flash`) à 5 requêtes par minute et 20 par jour. Les explications déjà rédigées sont gardées dans MongoDB (collection `explanations`, une par position), donc une position déjà vue ne coûte plus de requête, même après un redémarrage. Après une modification du prompt, il faut vider cette collection pour que les explications soient réécrites. Les chiffres cités dans une explication gardée sont ceux du jour où elle a été rédigée. Comme la base des maîtres de Lichess s'agrandit, ils peuvent s'écarter un peu de ceux du tableau : le 27/11/2026, l'explication de la partie italienne rédigée le 26/10 donnait 25 481 parties pour Bc5, le tableau 26 897. Gemini est aussi parfois saturé (erreur 503, vue pendant les tests). Dans les deux cas, l'interface affiche l'analyse sans explication, avec un bouton pour la redemander.
 - Le nom de l'ouverture vient de Lichess (en anglais), qui ne le donne que pour les positions répertoriées. Sans nom, l'agent ne cherche ni passage Wikichess ni vidéo.
 - L'offre gratuite de YouTube permet 100 recherches par jour. Au-delà, la route des vidéos renvoie une erreur 503 jusqu'au lendemain, et l'agent répond sans vidéos.
 - La pertinence des vidéos dépend du classement de YouTube. Pour une variante précise, certaines vidéos parlent de toute l'ouverture (la Sicilienne en général plutôt que la Najdorf), et quelques-unes portent sur des pièges plutôt que sur les idées de l'ouverture.
 - Le prompt demande au LLM de s'en tenir aux données reçues (coups et chiffres de Lichess, évaluation de Stockfish, extraits Wikichess), sans nom de variante ni plan de jeu venant de sa mémoire. Il l'a respecté sur les positions testées, mais rien ne le garantit à chaque réponse.
+
+## Tests
+
+Les tests unitaires sont dans `backend/tests/`. Ils vérifient trois cas :
+
+- sur une position connue de Lichess, l'agent reprend les coups des maîtres et ne lance pas Stockfish
+- quand Lichess ne renvoie aucun coup, l'agent appelle Stockfish
+- une FEN mal écrite ou une position impossible est refusée, avec une erreur 400 et le message « FEN invalide » ou « Position impossible »
+
+Les réponses de Lichess, Stockfish, Milvus, YouTube et Gemini sont simulées : les tests tournent sans clé API et sans Docker, il faut seulement uv.
+
+```bash
+cd backend
+uv run pytest
+```
+
+Le premier lancement installe les dépendances du backend. Le 27/11/2026, les 4 tests sont passés en 18 secondes.
 
 ## Développement
 
