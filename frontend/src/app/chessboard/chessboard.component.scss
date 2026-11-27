@@ -10,6 +10,8 @@
   gap: 14px;
   background: var(--app-header);
   color: #fff;
+  // Couleur reprise par Material pour les boutons de la barre (sinon le bouton de démo reste sombre)
+  --mat-toolbar-container-text-color: #fff;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
 }
 
